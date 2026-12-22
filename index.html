@@ -160,7 +160,8 @@ function restart() {
 }
 function reveal() {
   if (mode !== "test" && at === total) return restart();
-  if (mode === "start") return show("game");
+  // A new game is always shuffled; one already under way keeps its order.
+  if (mode === "start") return at === 0 ? restart() : show("game");
   shown = !shown; draw();
 }
 
