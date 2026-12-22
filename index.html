@@ -20,8 +20,12 @@ main{position:relative;display:flex;justify-content:center;padding:0 max(5vw,16p
 #screen{width:min(100%,1180px);background:var(--screen);color:var(--ink);border:10px solid #14060a;border-radius:6px;
   box-shadow:0 0 70px #ffe9c080,0 14px 0 #0004;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:14px 18px 44px;text-align:center;container-type:size}
 #count{font-weight:700}
-#emojis{align-self:center;display:grid;grid-template-columns:repeat(4,auto);justify-content:center;gap:.08em .3em;line-height:1.2;
-  font-size:min(13cqw,23cqh);font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+#emojis{align-self:center;display:grid;gap:.08em;line-height:1.2;
+  font-size:min(12cqw,23cqh);font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+#emojis div{display:flex;justify-content:center;gap:.25em}
+#emojis div>span{position:relative}
+#emojis svg{display:block;width:1.2em;height:1.2em}
+#emojis .over{position:absolute;inset:0;display:grid;place-content:center;font-size:.75em}
 #emojis.end{display:block;font:400 min(10cqw,22cqh)/1.1 Limelight,Georgia,serif}
 #answer{min-height:2.4em;display:grid;place-content:center;font:400 clamp(24px,min(5.4cqw,11cqh),60px)/1.1 Limelight,Georgia,serif;color:#a50f25}
 #answer.hint{font:700 clamp(18px,3cqw,28px)/1.2 Figtree,system-ui,sans-serif;color:var(--ink)}
@@ -39,7 +43,7 @@ button:disabled{opacity:.35;cursor:default}
 .row.small button{min-height:44px;font-size:15px;border:0;text-decoration:underline;text-underline-offset:4px;padding:0 12px}
 .bulb{animation:glow 2.4s infinite alternate}
 @keyframes glow{from{opacity:.55}}
-@media(max-width:560px){#reveal{order:-1;flex:1 0 100%}#back,#next{flex:1}#emojis{font-size:min(14cqw,23cqh)}#emojis.end{font-size:10cqw}#screen{padding-inline:8px}}
+@media(max-width:560px){#reveal{order:-1;flex:1 0 100%}#back,#next{flex:1}#emojis{font-size:min(12cqw,23cqh)}#emojis div{gap:.12em}#emojis.end{font-size:10cqw}#screen{padding-inline:8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -71,23 +75,26 @@ button:disabled{opacity:.35;cursor:default}
 {
 // ===== THE MOVIES =====
 // To add one, copy a line. Put a space between emojis.
+// "A+B" draws B on top of A, and "twig" is a drawn sapling (there is no emoji for it).
 const MOVIES = [
-  { emojis: "👨‍👩‍👧‍👦 ✈️ 👦 🏠 🍕 🦹 🪤 😱", title: "Home Alone", year: "1990" },
-  { emojis: "🎅 👶 🧝‍♂️ 🚶 🗽 🍝 🍬 👨‍👦", title: "Elf", year: "2003" },
-  { emojis: "🏔️ 😡 💚 🐶 🎅 🛷 🎁 ❤️", title: "The Grinch", year: "2000, and again in 2018" },
-  { emojis: "🎄 🏢 🎉 🔫 😨 👮‍♂️ 🦶 💥", title: "Die Hard", year: "1988" },
-  { emojis: "👦 🛏️ 🚂 🎫 ☕ ❄️ 🎅 🔔", title: "The Polar Express", year: "2004" },
-  { emojis: "👴 💰 😠 🐸 🐷 👻 👻 👻", title: "The Muppet Christmas Carol", year: "1992" },
-  { emojis: "🎃 💀 🎄 😍 🎅 🛷 🎁 😱", title: "The Nightmare Before Christmas", year: "1993" },
-  { emojis: "👦 ⛄ 🌙 🤝 ☁️ 🎶 🎅 💧", title: "The Snowman", year: "1982" },
-  { emojis: "💂 ✈️ ❤️ 💑 💔 🚪 🪧 🎄", title: "Love Actually", year: "2003" },
-  { emojis: "👦 🎁 🐹 💧 🕛 🍗 👹 👹", title: "Gremlins", year: "1984" },
-  { emojis: "👨 👩 💸 😢 🌉 👼 👨‍👩‍👧‍👦 🔔", title: "It's a Wonderful Life", year: "1946" },
-  { emojis: "🎅 🏬 👧 🤔 👨‍⚖️ ⚖️ 3️⃣ 4️⃣", title: "Miracle on 34th Street", year: "1947, remade in 1994" },
+  { emojis: "😡 🐶 🎁 🎄 🎶 💚 🍽️", title: "How the Grinch Stole Christmas", year: "1966, remade in 2000 and 2018" },
+  { emojis: "👨 👨 🎤 👩 👩 ⛷️ ☀️ 💗 🌨️", title: "White Christmas", year: "1954" },
+  { emojis: "🎅 👨 🗽 🍝 🍬 🎄 🎅 🎶 💗", title: "Elf", year: "2003" },
+  { emojis: "✈️ 👦 🏠 😡 😡 🔨 🤕 🤕 🎄", title: "Home Alone", year: "1990" },
+  { emojis: "❄️ 👧 👦 ☃️ 🎩 ☀️ 🛑 ☃️", title: "Frosty the Snowman", year: "1969" },
+  { emojis: "👦 🔫 🏫 🎅 🦵 🎄 🐰 🤕", title: "A Christmas Story", year: "1983" },
+  { emojis: "🦌 🚨 😂 🎄 🌥️ 🎅 🚨 🦌 💗", title: "Rudolph the Red-Nosed Reindeer", year: "1964" },
+  { emojis: "👦 🎄 🚂 🎅 🔔", title: "The Polar Express", year: "2004" },
+  { emojis: "👨 🏠 👩 💰+❌ 😥 😇 👨‍👩‍👧‍👧 🎶 💗 🔔", title: "It's a Wonderful Life", year: "1946" },
+  { emojis: "👨‍👩‍👧‍👦 👵 👴 🏠 🚥 🛷 🏊🏼‍♀️ 🎄", title: "Christmas Vacation", year: "1989" },
+  { emojis: "👦 🐶 🎹 🏫 🎶 🎤 🎄 twig", title: "A Charlie Brown Christmas", year: "1965" },
+  { emojis: "👦 👧 🎄 🩰 🐭 🧚 💃 💗 🕺 🎄", title: "The Nutcracker", year: "1993, among many other versions" },
 ];
 
 // Shown only by "Test the screen", never in the real game.
 const TEST_MOVIE = { emojis: "👦 🤖 🤖 🚀 👸 ⚔️ 🌑 💥", title: "Star Wars", year: "1977" };
+
+const TWIG = `<svg viewBox="0 0 24 24" role="img" aria-label="Small bare tree"><g fill="none" stroke-linecap="round"><path d="M12 21Q13 13 11.5 2M12.5 14L6.5 10M12.6 12L18 7M12.3 8L8 5" stroke="#7a4a2b" stroke-width="1.2"/><path d="M6.5 10l-2-1.500M6.5 10l-2.2.8M18 7l2-1.800M18 7l2.3.5M8 5L6 4.500M8 5L7.5 3M11.5 2l-1.5-1M11.5 2l1.5-1" stroke="#2f7d46" stroke-width="1.3"/><path d="M7 22.500L17 20.500M7 20.500L17 22.5" stroke="#a8683a" stroke-width="1.8"/></g><circle cx="6.5" cy="12.5" r="2" fill="#e23b2e"/></svg>`;
 
 const $ = id => document.getElementById(id);
 const total = MOVIES.length;
@@ -95,7 +102,7 @@ let order = MOVIES.map((_, i) => i), at = 0, shown = false, hinted = false;
 
 // Remember the place, so an accidental refresh doesn't restart the game.
 try {
-  const s = JSON.parse(localStorage.getItem("xmas-emojis"));
+  const s = JSON.parse(localStorage.getItem("xmas-emojis-2"));
   if (s && s.order.length === total && new Set(s.order).size === total &&
       s.order.every(i => MOVIES[i]) && s.at >= 0 && s.at <= total) ({ order, at } = s);
 } catch {}
@@ -110,9 +117,21 @@ function draw() {
   const resume = start && at > 0 && at < total;
   $("count").textContent = start ? `${total} movies` : test ? "Test round" : end ? "All movies played" : `Movie ${at + 1} of ${total}`;
   $("emojis").classList.toggle("end", start || end);
-  $("emojis").replaceChildren(...(start ? ["Ready to play?"] : end ? ["Merry Christmas!"] : m.emojis.split(" ")).map(t => {
-    const s = document.createElement("span"); s.textContent = t; return s;
-  }));
+  if (start || end) $("emojis").textContent = start ? "Ready to play?" : "Merry Christmas!";
+  else {
+    // Two centred rows, with the longer one on top.
+    const all = m.emojis.split(" "), half = Math.ceil(all.length / 2);
+    $("emojis").replaceChildren(...[all.slice(0, half), all.slice(half)].map(line => {
+      const row = document.createElement("div");
+      row.append(...line.map(t => {
+        const s = document.createElement("span"), [base, over] = t.split("+");
+        if (t === "twig") s.innerHTML = TWIG; else s.textContent = base;
+        if (over) { const o = document.createElement("span"); o.className = "over"; o.textContent = over; s.append(o); }
+        return s;
+      }));
+      return row;
+    }));
+  }
   a.className = !start && !end && shown ? "pop" : "hint";
   a.textContent = start || end ? "" : shown ? m.title : hinted ? `Released in ${m.year}` : "";
   $("reveal").textContent = start ? (resume ? `Continue from movie ${at + 1}` : "Start") : end ? "Play again" : shown ? "Hide answer" : "Reveal";
@@ -124,7 +143,7 @@ function draw() {
   $("shuffle").hidden = test || (start && !resume);
   $("test").hidden = mode === "game";
   $("test").textContent = test ? "End test" : "Test the screen";
-  try { localStorage.setItem("xmas-emojis", JSON.stringify({ order, at })); } catch {}
+  try { localStorage.setItem("xmas-emojis-2", JSON.stringify({ order, at })); } catch {}
 }
 function show(m) { mode = m; shown = hinted = false; draw(); }
 function go(step) {
